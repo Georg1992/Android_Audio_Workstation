@@ -70,8 +70,6 @@ class ProjectCardViewTest {
         compose.onNodeWithText(
             "A quiet take from the hallway. Kept under the name in small type.",
         ).assertIsDisplayed()
-        compose.onNodeWithText("live").assertIsDisplayed()
-        compose.onNodeWithText("session").assertIsDisplayed()
         compose.onNodeWithText("Mixing… 40%").assertDoesNotExist()
         compose.onNodeWithText("TRANSPORT").assertDoesNotExist()
         compose.onNodeWithContentDescription("Play").assertDoesNotExist()
@@ -195,7 +193,6 @@ class ProjectCardViewTest {
         compose.onNodeWithText("Night take").assertIsDisplayed()
         compose.onNodeWithText("by Ada").assertIsDisplayed()
         compose.onNodeWithText("Late vocal").assertIsDisplayed()
-        compose.onNodeWithText("vocal").assertIsDisplayed()
         compose.onNodeWithContentDescription("Play").assertDoesNotExist()
         compose.onNodeWithContentDescription("Open project").assertDoesNotExist()
         save("community-shortcut")

@@ -149,11 +149,12 @@ private fun ProjectCardFace(
     actions: @Composable RowScope.() -> Unit,
     playback: @Composable () -> Unit,
 ) {
+    val facePadding = if (opening.opened) Dimens.TileInnerPadding else Dimens.PanelPadding
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(Dimens.TileInnerPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+            .padding(facePadding),
+        verticalArrangement = Arrangement.spacedBy(if (opening.opened) Dimens.Gap else Dimens.TightGap),
     ) {
         if (opening.opened) {
             OpenedCard(
@@ -326,9 +327,10 @@ private fun CollapsedIdentityPlate(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .fillMaxHeight()
             .cardPlate()
             .clickable(onClick = onToggle)
-            .padding(Dimens.Gap),
+            .padding(horizontal = Dimens.Gap, vertical = Dimens.TightGap),
         horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -340,7 +342,7 @@ private fun CollapsedIdentityPlate(
                 text = card.title,
                 style = CollapsedCardTitle,
                 color = AppColors.Line,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             val detail = card.detail
@@ -353,29 +355,13 @@ private fun CollapsedIdentityPlate(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (card.tags.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
-                ) {
-                    card.tags.forEach { tag ->
-                        Text(
-                            text = tag,
-                            style = AppText.TileSubtitle,
-                            color = AppColors.iconMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
         }
         if (description.isNotBlank()) {
             Text(
                 text = description,
                 style = CollapsedCardDescription,
                 color = AppColors.Line,
-                maxLines = 4,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -506,23 +492,23 @@ private val CardDescription = AppText.TileSubtitle.copy(
 
 private val CollapsedCardTitle = AppText.TileTitle.copy(
     fontWeight = FontWeight.Bold,
-    fontSize = 18.sp,
-    lineHeight = 22.sp,
+    fontSize = 14.sp,
+    lineHeight = 16.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
 private val CollapsedCardByline = AppText.TileSubtitle.copy(
     fontWeight = FontWeight.Medium,
     fontStyle = FontStyle.Italic,
-    fontSize = 11.sp,
-    lineHeight = 13.sp,
+    fontSize = 10.sp,
+    lineHeight = 12.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
 private val CollapsedCardDescription = AppText.TileSubtitle.copy(
     fontWeight = FontWeight.Normal,
-    fontSize = 11.sp,
-    lineHeight = 14.sp,
+    fontSize = 10.sp,
+    lineHeight = 12.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
