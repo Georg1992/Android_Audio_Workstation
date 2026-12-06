@@ -272,7 +272,7 @@ private fun IdentityPlate(
         ) {
             Column(
                 modifier = Modifier
-                    .weight(CollapsedNameWeight)
+                    .weight(OpenedNameWeight)
                     .clickable(onClick = onToggle),
                 verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
                 horizontalAlignment = Alignment.Start,
@@ -284,7 +284,7 @@ private fun IdentityPlate(
                     textAlign = TextAlign.Start,
                     maxLines = 2,
                     softWrap = true,
-                    overflow = TextOverflow.Clip,
+                    overflow = TextOverflow.Visible,
                 )
                 val detail = card.detail
                 if (detail != null) {
@@ -307,10 +307,10 @@ private fun IdentityPlate(
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
-                        .weight(CollapsedDescriptionWeight)
+                        .weight(OpenedDescriptionWeight)
                         .clickable(onClick = onToggle),
                 )
-                Spacer(modifier = Modifier.weight(CollapsedDescriptionInsetWeight))
+                Spacer(modifier = Modifier.weight(OpenedDescriptionInsetWeight))
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
@@ -554,6 +554,10 @@ private const val CardTransportEdgeAlpha = 0.1f
 private const val CollapsedNameWeight = 0.78f
 private const val CollapsedDescriptionWeight = 0.9f
 private const val CollapsedDescriptionInsetWeight = 0.55f
+/** Opened identity: tighter name column, wider description so copy is not clipped. */
+private const val OpenedNameWeight = 0.52f
+private const val OpenedDescriptionWeight = 1.55f
+private const val OpenedDescriptionInsetWeight = 0.08f
 private const val CollapsedPendingArtLuminance = 0.5f
 private const val CollapsedDarkArtThreshold = 0.48f
 private const val GlyphGlowBlur = 18f

@@ -54,6 +54,8 @@ private val TimelineTrackStroke = 1.dp
 private val TimelinePlayheadWidth = 1.dp
 private val TimelinePlayheadCapRadius = 3.dp
 private val TimelineMarkSize = 10.sp
+/** Idle opened-card ruler when mix duration is not loaded yet — keeps marks visible before play. */
+private const val IdleRulerDurationMs = 60_000L
 private val ScrubberUtilityZoneBackground = AppColors.SurfacePressed
 private val ScrubberUtilityZoneDividerWidth = 2.dp
 private val ScrubberUtilityZoneInsetShadowWidth = 3.dp
@@ -249,8 +251,13 @@ private fun TimelineScrubberWaveformSlot(
     onPlayheadPositionCommit: (Long) -> Unit,
     inputLocked: Boolean,
 ) {
-    val ticks = remember(timelineDurationMs) {
-        buildScrubberRulerTicks(timelineDurationMs)
+    val rulerDurationMs = if (timelineDurationMs > 0L) {
+        timelineDurationMs
+    } else {
+        IdleRulerDurationMs
+    }
+    val ticks = remember(rulerDurationMs) {
+        buildScrubberRulerTicks(rulerDurationMs)
     }
     val marks = remember(ticks) { scrubberMajorTicksForLabels(ticks) }
     val density = LocalDensity.current
@@ -266,7 +273,7 @@ private fun TimelineScrubberWaveformSlot(
                 drawContent()
                 val x = timelineMsToX(
                     timeMs = playheadPositionMs,
-                    timelineDurationMs = timelineDurationMs,
+                    timelineDurationMs = rulerDurationMs,
                     contentWidthPx = size.width,
                 )
                 drawScrubberPlayhead(
@@ -294,7 +301,7 @@ private fun TimelineScrubberWaveformSlot(
                 }
                 val x = timelineMsToX(
                     timeMs = tick.timeMs,
-                    timelineDurationMs = timelineDurationMs,
+                    timelineDurationMs = rulerDurationMs,
                     contentWidthPx = size.width,
                 )
                 drawLine(
@@ -316,7 +323,7 @@ private fun TimelineScrubberWaveformSlot(
                 softWrap = false,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .offset(x = timelineMarkOffset(tick.timeMs, timelineDurationMs, metrics, rulerWidth, density))
+                    .offset(x = timelineMarkOffset(tick.timeMs, rulerDurationMs, metrics, rulerWidth, density))
                     .padding(bottom = Dimens.TightGap),
             )
         }

@@ -40,7 +40,7 @@ open class TransportWaveform {
             if (peak > Movement) {
                 drawPath(
                     path = path,
-                    color = AppColors.Line.copy(alpha = AppOpacity.disabled),
+                    color = VisualizerAccent.copy(alpha = AppOpacity.disabled),
                     style = Stroke(
                         width = GlowWidth.toPx(),
                         cap = StrokeCap.Round,
@@ -50,7 +50,7 @@ open class TransportWaveform {
             }
             drawPath(
                 path = path,
-                color = AppColors.Line,
+                color = VisualizerAccent,
                 style = Stroke(
                     width = Hairline.toPx(),
                     cap = StrokeCap.Round,
@@ -61,6 +61,8 @@ open class TransportWaveform {
     }
 
     private companion object {
+        /** Cyan accent — distinct from red playhead and charcoal marks/text. */
+        val VisualizerAccent = AppColors.Cyan
         val LineInset = 8.dp
         val GlowWidth = 3.dp
         val Hairline = 1.dp
