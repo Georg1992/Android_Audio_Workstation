@@ -97,7 +97,14 @@ fun ProjectCard(
                 compositingStrategy = CompositingStrategy.Offscreen
             }
             .clip(shape)
-            .background(AppColors.SurfaceRaised, shape),
+            .background(AppColors.SurfaceRaised, shape)
+            .then(
+                if (!opening.opened) {
+                    Modifier.clickable(onClick = opening.onToggle)
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         val picture = bitmap
         if (picture != null) {
@@ -197,7 +204,6 @@ private fun IdentityPlate(
         modifier = Modifier
             .fillMaxWidth()
             .cardPlate()
-            .clickable(onClick = onToggle)
             .padding(Dimens.Gap),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
@@ -206,7 +212,11 @@ private fun IdentityPlate(
             horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onToggle),
+            ) {
                 Text(
                     text = card.title,
                     style = AppText.TileTitle,
@@ -229,55 +239,62 @@ private fun IdentityPlate(
             }
             CardActions(onOpen = onOpen, actions = actions)
         }
-        if (card.tags.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
-                verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
-            ) {
-                card.tags.forEach { tag ->
-                    Text(
-                        text = tag,
-                        style = AppText.TileSubtitle,
-                        color = AppColors.iconMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+        ) {
+            if (card.tags.isNotEmpty()) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
+                ) {
+                    card.tags.forEach { tag ->
+                        Text(
+                            text = tag,
+                            style = AppText.TileSubtitle,
+                            color = AppColors.iconMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
-        }
-        val description = card.description
-        if (description.isNotBlank()) {
-            Text(
-                text = description,
-                style = CardDescription,
-                color = AppColors.Line,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        val status = card.status
-        if (status != null) {
-            Text(
-                text = status,
-                style = AppText.TileSubtitle,
-                color = AppColors.iconMuted,
-            )
-        }
-        val progress = card.progress
-        if (card.loading) {
-            LinearProgressIndicator(
-                modifier = Modifier.fillMaxWidth(),
-                color = AppColors.Line,
-                trackColor = AppColors.SurfacePanel,
-            )
-        } else if (progress != null) {
-            LinearProgressIndicator(
-                progress = { progress.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-                color = AppColors.Line,
-                trackColor = AppColors.SurfacePanel,
-            )
+            val description = card.description
+            if (description.isNotBlank()) {
+                Text(
+                    text = description,
+                    style = CardDescription,
+                    color = AppColors.Line,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val status = card.status
+            if (status != null) {
+                Text(
+                    text = status,
+                    style = AppText.TileSubtitle,
+                    color = AppColors.iconMuted,
+                )
+            }
+            val progress = card.progress
+            if (card.loading) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = AppColors.Line,
+                    trackColor = AppColors.SurfacePanel,
+                )
+            } else if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = AppColors.Line,
+                    trackColor = AppColors.SurfacePanel,
+                )
+            }
         }
     }
 }
