@@ -51,7 +51,7 @@ open class TransportMessageScreen {
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(VisualizerWellShape)
-                        .background(AppColors.SurfacePressed),
+                        .background(VisualizerWellFill),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!visualizing && message != null) {
@@ -90,6 +90,7 @@ open class TransportMessageScreen {
 }
 
 private val VisualizerWellShape = RoundedCornerShape(Dimens.SmallRadius)
+private val VisualizerWellFill = AppColors.Line
 
 private const val ScreenClockRoundUpMs = 999L
 private const val SecondsPerMinute = 60L
