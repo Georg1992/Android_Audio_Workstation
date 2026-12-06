@@ -1,5 +1,6 @@
 package com.georgv.audioworkstation.ui.components
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,11 +48,13 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -59,6 +64,7 @@ import com.georgv.audioworkstation.ui.theme.AppColors
 import com.georgv.audioworkstation.ui.theme.AppOpacity
 import com.georgv.audioworkstation.ui.theme.AppText
 import com.georgv.audioworkstation.ui.theme.Dimens
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -78,15 +84,33 @@ fun ProjectCard(
     collapsedHeight: Dp,
 ) {
     val shape = RoundedCornerShape(Dimens.TileRadius)
+    val context = LocalContext.current
     var bitmap by remember(card.imagePath) { mutableStateOf<ImageBitmap?>(null) }
+    var artLuminance by remember(card.imagePath) { mutableFloatStateOf(CollapsedPendingArtLuminance) }
     LaunchedEffect(card.imagePath) {
         val path = card.imagePath
-        bitmap = if (path == null) {
-            null
-        } else {
-            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(path)?.asImageBitmap() }
+        val sampled = withContext(Dispatchers.IO) {
+            val custom = if (path == null) {
+                null
+            } else {
+                BitmapFactory.decodeFile(path)
+            }
+            if (custom != null) {
+                custom.asImageBitmap() to averageLuminance(custom)
+            } else {
+                val defaultArt = checkNotNull(
+                    BitmapFactory.decodeResource(
+                        context.resources,
+                        R.drawable.card_background,
+                    ),
+                ) { "R.drawable.card_background missing" }
+                null to averageLuminance(defaultArt)
+            }
         }
+        bitmap = sampled.first
+        artLuminance = sampled.second
     }
+    val collapsedInk = remember(artLuminance) { collapsedInkFor(artLuminance) }
     val cardHeight by animateDpAsState(
         targetValue = if (opening.opened) {
             Dimens.ProjectCardOpenedHeight
@@ -143,6 +167,7 @@ fun ProjectCard(
             opening = opening,
             actions = actions,
             playback = playback,
+            collapsedInk = collapsedInk,
         )
     }
 }
@@ -153,6 +178,7 @@ private fun ProjectCardFace(
     opening: ProjectCardOpening,
     actions: @Composable RowScope.() -> Unit,
     playback: @Composable () -> Unit,
+    collapsedInk: CollapsedInk,
 ) {
     val facePadding = if (opening.opened) Dimens.TileInnerPadding else Dimens.PanelPadding
     Column(
@@ -167,6 +193,7 @@ private fun ProjectCardFace(
                 opening = opening,
                 actions = actions,
                 playback = playback,
+                ink = collapsedInk,
             )
         } else {
             IdentityPlate(
@@ -175,6 +202,7 @@ private fun ProjectCardFace(
                 onOpen = opening.onOpen,
                 actions = actions,
                 opened = false,
+                ink = collapsedInk,
             )
         }
     }
@@ -186,6 +214,7 @@ private fun OpenedCard(
     opening: ProjectCardOpening,
     actions: @Composable RowScope.() -> Unit,
     playback: @Composable () -> Unit,
+    ink: CollapsedInk,
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -198,6 +227,7 @@ private fun OpenedCard(
                 onOpen = opening.onOpen,
                 actions = actions,
                 opened = true,
+                ink = ink,
             )
         }
         if (opening.mixAvailable) {
@@ -215,48 +245,72 @@ private fun IdentityPlate(
     onOpen: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
     opened: Boolean,
+    ink: CollapsedInk,
 ) {
     if (!opened) {
-        CollapsedIdentityPlate(card = card, onToggle = onToggle)
+        CollapsedIdentityPlate(card = card, onToggle = onToggle, ink = ink)
         return
     }
+    val titleStyle = remember(ink.glow) { CollapsedCardTitle.copy(shadow = ink.glow) }
+    val bylineStyle = remember(ink.glow) { CollapsedCardByline.copy(shadow = ink.glow) }
+    val descriptionStyle = remember(ink.glow) { CardDescription.copy(shadow = ink.glow) }
+    val metaStyle = remember(ink.glow) { AppText.TileSubtitle.copy(shadow = ink.glow) }
+    val description = card.description
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .cardPlate()
             .padding(Dimens.Gap),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(CollapsedNameWeight)
                     .clickable(onClick = onToggle),
+                verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
+                horizontalAlignment = Alignment.Start,
             ) {
                 Text(
                     text = card.title,
-                    style = AppText.TileTitle,
-                    color = AppColors.Line,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    style = titleStyle,
+                    color = ink.title,
+                    textAlign = TextAlign.Start,
+                    maxLines = 2,
+                    softWrap = true,
+                    overflow = TextOverflow.Clip,
                 )
                 val detail = card.detail
                 if (detail != null) {
                     Text(
                         text = detail,
-                        style = AppText.TileSubtitle,
-                        color = AppColors.iconMuted,
+                        style = bylineStyle,
+                        color = ink.byline,
+                        textAlign = TextAlign.Start,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = Dimens.TightGap),
                     )
                 }
+            }
+            if (description.isNotBlank()) {
+                Text(
+                    text = description,
+                    style = descriptionStyle,
+                    color = ink.description,
+                    textAlign = TextAlign.Start,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(CollapsedDescriptionWeight)
+                        .clickable(onClick = onToggle),
+                )
+                Spacer(modifier = Modifier.weight(CollapsedDescriptionInsetWeight))
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
             }
             CardActions(onOpen = onOpen, actions = actions)
         }
@@ -276,30 +330,20 @@ private fun IdentityPlate(
                     card.tags.forEach { tag ->
                         Text(
                             text = tag,
-                            style = AppText.TileSubtitle,
-                            color = AppColors.iconMuted,
+                            style = metaStyle,
+                            color = ink.byline,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
             }
-            val description = card.description
-            if (description.isNotBlank()) {
-                Text(
-                    text = description,
-                    style = CardDescription,
-                    color = AppColors.Line,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
             val status = card.status
             if (status != null) {
                 Text(
                     text = status,
-                    style = AppText.TileSubtitle,
-                    color = AppColors.iconMuted,
+                    style = metaStyle,
+                    color = ink.byline,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -308,14 +352,14 @@ private fun IdentityPlate(
             if (card.loading) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
-                    color = AppColors.Line,
+                    color = ink.title,
                     trackColor = AppColors.SurfacePanel,
                 )
             } else if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
-                    color = AppColors.Line,
+                    color = ink.title,
                     trackColor = AppColors.SurfacePanel,
                 )
             }
@@ -327,36 +371,41 @@ private fun IdentityPlate(
 private fun CollapsedIdentityPlate(
     card: ShownCard,
     onToggle: () -> Unit,
+    ink: CollapsedInk,
 ) {
     val description = card.description
+    val titleStyle = remember(ink.glow) { CollapsedCardTitle.copy(shadow = ink.glow) }
+    val bylineStyle = remember(ink.glow) { CollapsedCardByline.copy(shadow = ink.glow) }
+    val descriptionStyle = remember(ink.glow) { CollapsedCardDescription.copy(shadow = ink.glow) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
             .clickable(onClick = onToggle)
             .padding(horizontal = Dimens.Gap, vertical = Dimens.TightGap),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.TileInnerPadding),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
         verticalAlignment = Alignment.Top,
     ) {
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(CollapsedNameWeight),
             verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
             horizontalAlignment = Alignment.Start,
         ) {
             Text(
                 text = card.title,
-                style = CollapsedCardTitle,
-                color = AppColors.Line,
+                style = titleStyle,
+                color = ink.title,
                 textAlign = TextAlign.Start,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
+                softWrap = true,
+                overflow = TextOverflow.Clip,
             )
             val detail = card.detail
             if (detail != null) {
                 Text(
                     text = detail,
-                    style = CollapsedCardByline,
-                    color = AppColors.textSecondary,
+                    style = bylineStyle,
+                    color = ink.byline,
                     textAlign = TextAlign.Start,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -366,13 +415,14 @@ private fun CollapsedIdentityPlate(
         if (description.isNotBlank()) {
             Text(
                 text = description,
-                style = CollapsedCardDescription,
-                color = AppColors.iconMuted,
+                style = descriptionStyle,
+                color = ink.description,
                 textAlign = TextAlign.Start,
-                maxLines = 3,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(CollapsedDescriptionWeight),
             )
+            Spacer(modifier = Modifier.weight(CollapsedDescriptionInsetWeight))
         }
     }
 }
@@ -492,17 +542,16 @@ private fun Modifier.cardPlate(): Modifier {
 
 private const val PinArriveMs = 100
 private const val CardPlateAlpha = 0.5f
+private const val CollapsedNameWeight = 0.78f
+private const val CollapsedDescriptionWeight = 0.9f
+private const val CollapsedDescriptionInsetWeight = 0.55f
+private const val CollapsedPendingArtLuminance = 0.5f
+private const val CollapsedDarkArtThreshold = 0.48f
+private const val GlyphGlowBlur = 18f
 
 private val CardDescription = AppText.TileSubtitle.copy(
     fontWeight = FontWeight.Medium,
     fontSize = 14.sp,
-)
-
-/** Soft light halo under collapsed glyphs — readable on dark art without a boxed plate. */
-private val CollapsedGlyphGlow = Shadow(
-    color = Color.White.copy(alpha = 0.9f),
-    offset = Offset.Zero,
-    blurRadius = 12f,
 )
 
 private val CollapsedCardTitle = AppText.TileTitle.copy(
@@ -510,7 +559,7 @@ private val CollapsedCardTitle = AppText.TileTitle.copy(
     fontSize = 16.sp,
     lineHeight = 18.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
-    shadow = CollapsedGlyphGlow,
+    lineBreak = LineBreak.Heading.copy(wordBreak = LineBreak.WordBreak.Phrase),
 )
 
 private val CollapsedCardByline = AppText.TileSubtitle.copy(
@@ -519,7 +568,6 @@ private val CollapsedCardByline = AppText.TileSubtitle.copy(
     fontSize = 11.sp,
     lineHeight = 13.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
-    shadow = CollapsedGlyphGlow,
 )
 
 private val CollapsedCardDescription = AppText.TileSubtitle.copy(
@@ -527,8 +575,67 @@ private val CollapsedCardDescription = AppText.TileSubtitle.copy(
     fontSize = 11.sp,
     lineHeight = 13.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
-    shadow = CollapsedGlyphGlow,
 )
+
+private data class CollapsedInk(
+    val title: Color,
+    val byline: Color,
+    val description: Color,
+    val glow: Shadow,
+) {
+    companion object {
+        val Light = CollapsedInk(
+            title = AppColors.Line,
+            byline = AppColors.textSecondary,
+            description = AppColors.iconMuted,
+            glow = Shadow(
+                color = Color.White.copy(alpha = 0.95f),
+                offset = Offset.Zero,
+                blurRadius = GlyphGlowBlur,
+            ),
+        )
+        val Dark = CollapsedInk(
+            title = Color.White,
+            byline = Color.White.copy(alpha = AppOpacity.emphasis),
+            description = Color.White.copy(alpha = 0.92f),
+            glow = Shadow(
+                color = Color.Black.copy(alpha = 0.88f),
+                offset = Offset.Zero,
+                blurRadius = GlyphGlowBlur,
+            ),
+        )
+    }
+}
+
+private fun collapsedInkFor(luminance: Float): CollapsedInk {
+    return if (luminance < CollapsedDarkArtThreshold) {
+        CollapsedInk.Dark
+    } else {
+        CollapsedInk.Light
+    }
+}
+
+private fun averageLuminance(bitmap: Bitmap): Float {
+    val stepX = max(1, bitmap.width / 16)
+    val stepY = max(1, bitmap.height / 16)
+    var sum = 0.0
+    var count = 0
+    var y = 0
+    while (y < bitmap.height) {
+        var x = 0
+        while (x < bitmap.width) {
+            val pixel = bitmap.getPixel(x, y)
+            val r = (pixel shr 16) and 0xff
+            val g = (pixel shr 8) and 0xff
+            val b = pixel and 0xff
+            sum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+            count += 1
+            x += stepX
+        }
+        y += stepY
+    }
+    return (sum / count).toFloat()
+}
 
 data class ShownCard(
     val title: String,
