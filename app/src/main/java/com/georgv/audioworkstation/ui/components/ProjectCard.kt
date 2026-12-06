@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
@@ -330,20 +331,21 @@ private fun CollapsedIdentityPlate(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .cardPlate()
             .clickable(onClick = onToggle)
             .padding(horizontal = Dimens.Gap, vertical = Dimens.TightGap),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.TileInnerPadding),
+        verticalAlignment = Alignment.Top,
     ) {
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
+            horizontalAlignment = Alignment.Start,
         ) {
             Text(
                 text = card.title,
                 style = CollapsedCardTitle,
                 color = AppColors.Line,
+                textAlign = TextAlign.Start,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -352,7 +354,8 @@ private fun CollapsedIdentityPlate(
                 Text(
                     text = detail,
                     style = CollapsedCardByline,
-                    color = AppColors.iconMuted,
+                    color = AppColors.textSecondary,
+                    textAlign = TextAlign.Start,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -362,7 +365,8 @@ private fun CollapsedIdentityPlate(
             Text(
                 text = description,
                 style = CollapsedCardDescription,
-                color = AppColors.Line,
+                color = AppColors.iconMuted,
+                textAlign = TextAlign.Start,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -494,23 +498,23 @@ private val CardDescription = AppText.TileSubtitle.copy(
 
 private val CollapsedCardTitle = AppText.TileTitle.copy(
     fontWeight = FontWeight.Bold,
-    fontSize = 14.sp,
-    lineHeight = 16.sp,
+    fontSize = 16.sp,
+    lineHeight = 18.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
 private val CollapsedCardByline = AppText.TileSubtitle.copy(
-    fontWeight = FontWeight.Medium,
+    fontWeight = FontWeight.Light,
     fontStyle = FontStyle.Italic,
-    fontSize = 10.sp,
-    lineHeight = 12.sp,
+    fontSize = 11.sp,
+    lineHeight = 13.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
 private val CollapsedCardDescription = AppText.TileSubtitle.copy(
     fontWeight = FontWeight.Normal,
-    fontSize = 10.sp,
-    lineHeight = 12.sp,
+    fontSize = 11.sp,
+    lineHeight = 13.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
