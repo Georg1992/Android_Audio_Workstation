@@ -3,6 +3,7 @@ package com.georgv.audioworkstation.ui.screens.library
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -54,6 +56,7 @@ import com.georgv.audioworkstation.ui.components.ShownCard
 import com.georgv.audioworkstation.ui.components.TopToolbarPanel
 import com.georgv.audioworkstation.ui.components.rememberAppLocaleScope
 import com.georgv.audioworkstation.ui.components.warmLoadingBoxAsset
+import com.georgv.audioworkstation.ui.layout.collapsedProjectCardHeight
 import com.georgv.audioworkstation.ui.navigation.NavTransitionDiagnostics
 import com.georgv.audioworkstation.online.share.cardTagList
 import com.georgv.audioworkstation.ui.playback.CardTransport
@@ -358,12 +361,27 @@ private fun LibraryProjectContent(
             LaunchedEffect(projects.size) {
                 NavTransitionDiagnostics.logHeavyContentRendered("library", projects.size)
             }
-            LazyColumn(
+            BoxWithConstraints(
                 modifier = modifier
                     .fillMaxSize()
                     .padding(Dimens.ScreenContentPadding),
-                verticalArrangement = Arrangement.spacedBy(Dimens.Gap)
             ) {
+                val density = LocalDensity.current
+                val listViewportH =
+                    remember(constraints.maxHeight, density) {
+                        with(density) { constraints.maxHeight.toDp() }
+                    }
+                val collapsedHeight =
+                    remember(listViewportH) {
+                        collapsedProjectCardHeight(
+                            listViewportHeight = listViewportH,
+                            itemSpacing = Dimens.Gap,
+                        )
+                    }
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+                ) {
                 itemsIndexed(projects, key = { _, item -> item.project.id }) { _, item ->
                     val active = transport.projectId == item.project.id
                     val mixing = item.mixdown.isMixing
@@ -391,6 +409,7 @@ private fun LibraryProjectContent(
                             onToggle = { handlers.onToggleCard(item.project.id) },
                             onOpen = { handlers.onOpen(item.project.id) },
                         ),
+                        collapsedHeight = collapsedHeight,
                         actions = {
                             if (handlers.shareEnabled) {
                                 val sharing = item.project.id in handlers.sharingProjectIds
@@ -460,6 +479,7 @@ private fun LibraryProjectContent(
                             )
                         },
                     )
+                }
                 }
             }
         }

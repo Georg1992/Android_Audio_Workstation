@@ -49,6 +49,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.georgv.audioworkstation.R
 import com.georgv.audioworkstation.ui.theme.AppColors
@@ -71,6 +72,7 @@ fun ProjectCard(
     opening: ProjectCardOpening,
     actions: @Composable RowScope.() -> Unit,
     playback: @Composable () -> Unit,
+    collapsedHeight: Dp,
 ) {
     val shape = RoundedCornerShape(Dimens.TileRadius)
     var bitmap by remember(card.imagePath) { mutableStateOf<ImageBitmap?>(null) }
@@ -86,7 +88,7 @@ fun ProjectCard(
         targetValue = if (opening.opened) {
             Dimens.ProjectCardOpenedHeight
         } else {
-            Dimens.ProjectCardCollapsedHeight
+            collapsedHeight
         },
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioNoBouncy,

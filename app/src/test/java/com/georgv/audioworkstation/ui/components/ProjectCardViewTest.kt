@@ -60,6 +60,7 @@ class ProjectCardViewTest {
                         onToggle = {},
                         onOpen = {},
                     ),
+                    collapsedHeight = 56.dp,
                     actions = {},
                     playback = { Text("TRANSPORT") },
                 )
@@ -96,6 +97,7 @@ class ProjectCardViewTest {
                         onToggle = {},
                         onOpen = {},
                     ),
+                    collapsedHeight = 56.dp,
                     actions = {},
                     playback = { Text("TRANSPORT") },
                 )
@@ -131,6 +133,7 @@ class ProjectCardViewTest {
                         onToggle = {},
                         onOpen = {},
                     ),
+                    collapsedHeight = 56.dp,
                     actions = {},
                     playback = {
                         LibraryCardPlayback(
@@ -175,6 +178,7 @@ class ProjectCardViewTest {
                         onToggle = { opened = true },
                         onOpen = {},
                     ),
+                    collapsedHeight = 56.dp,
                     actions = {},
                     playback = {
                         CommunityCardPlayback(
@@ -234,6 +238,7 @@ class ProjectCardViewTest {
                         onToggle = {},
                         onOpen = {},
                     ),
+                    collapsedHeight = 56.dp,
                     actions = {},
                     playback = {},
                 )

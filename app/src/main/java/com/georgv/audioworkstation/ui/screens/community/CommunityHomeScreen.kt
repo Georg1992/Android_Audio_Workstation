@@ -2,7 +2,7 @@ package com.georgv.audioworkstation.ui.screens.community
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +35,7 @@ import com.georgv.audioworkstation.ui.components.ProjectCard
 import com.georgv.audioworkstation.ui.components.ProjectCardOpening
 import com.georgv.audioworkstation.ui.components.ScreenScaffold
 import com.georgv.audioworkstation.ui.components.ShownCard
+import com.georgv.audioworkstation.ui.layout.collapsedProjectCardHeight
 import com.georgv.audioworkstation.ui.theme.AppColors
 import com.georgv.audioworkstation.ui.theme.AppText
 import com.georgv.audioworkstation.ui.theme.Dimens
@@ -89,7 +91,19 @@ fun CommunityHomeScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
         ) {
             if (state.email != null && state.name != null) {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    val density = LocalDensity.current
+                    val listViewportH =
+                        remember(constraints.maxHeight, density) {
+                            with(density) { constraints.maxHeight.toDp() }
+                        }
+                    val collapsedHeight =
+                        remember(listViewportH) {
+                            collapsedProjectCardHeight(
+                                listViewportHeight = listViewportH,
+                                itemSpacing = Dimens.Gap,
+                            )
+                        }
                     if (state.preparing && state.projects.isEmpty()) {
                         Text(
                             text = stringResource(R.string.community_mix_loading),
@@ -130,6 +144,7 @@ fun CommunityHomeScreen(
                                     },
                                     onOpen = { vm.open(project.id) },
                                 ),
+                                collapsedHeight = collapsedHeight,
                                 actions = {},
                                 playback = {
                                     CommunityCardPlayback(

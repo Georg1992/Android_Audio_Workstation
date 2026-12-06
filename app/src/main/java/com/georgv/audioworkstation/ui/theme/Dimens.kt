@@ -52,8 +52,13 @@ object Dimens {
 
     // placeholder screens (Community, Library, Devices)
     val ScreenContentPadding = 16.dp
-    /** Collapsed Library/Community list card — ~8 fit on SM-T220 list viewport (800×1340 @213dpi). */
-    val ProjectCardCollapsedHeight = 56.dp
+    /**
+     * Collapsed Library/Community card height floor — keeps title + byline readable on small phones.
+     * Actual collapsed height comes from [com.georgv.audioworkstation.ui.layout.collapsedProjectCardHeight].
+     */
+    val ProjectCardCollapsedMinHeight = 48.dp
+    /** Collapsed card height cap — stops large tablets from growing absurdly tall rows. */
+    val ProjectCardCollapsedMaxHeight = 96.dp
     /** Opened list card — fixed height so transport + identity do not stretch with content. */
     val ProjectCardOpenedHeight = 200.dp
 
