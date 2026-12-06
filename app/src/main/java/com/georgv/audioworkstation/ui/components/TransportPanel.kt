@@ -156,11 +156,6 @@ internal fun TransportCluster(
             .consumeAllPointers(enabled = inputLocked),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap / 2),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Gap / 2),
-            content = buttons,
-        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -170,6 +165,11 @@ internal fun TransportCluster(
         ) {
             timeline()
         }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Gap / 2),
+            content = buttons,
+        )
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -218,7 +220,7 @@ private fun OpenedCard(
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+        verticalArrangement = Arrangement.spacedBy(Dimens.TileInnerPadding),
     ) {
         Box(modifier = Modifier.weight(1f, fill = true).fillMaxWidth()) {
             IdentityPlate(
@@ -450,7 +452,7 @@ private fun CardActions(
 @Composable
 private fun UnavailableMixTransport() {
     TransportCluster(
-        modifier = Modifier.cardPlate(),
+        modifier = Modifier.cardTransportChrome(),
         inputLocked = true,
         buttons = {
             Row(
@@ -535,13 +537,20 @@ fun CardActionButton(
     }
 }
 
-private fun Modifier.cardPlate(): Modifier {
-    val shape = RoundedCornerShape(Dimens.TileRadius)
-    return this.clip(shape).background(AppColors.SurfaceRaised.copy(alpha = CardPlateAlpha), shape)
+/** Solid transport well on opened cards — clear separation from art without a heavy box. */
+private fun Modifier.cardTransportChrome(): Modifier {
+    val shape = RoundedCornerShape(Dimens.TransportPanelRadius)
+    return shadow(elevation = Dimens.PanelElevation, shape = shape, clip = false)
+        .background(AppColors.SurfaceRaised, shape)
+        .border(
+            width = Dimens.Stroke,
+            color = AppColors.Line.copy(alpha = CardTransportEdgeAlpha),
+            shape = shape,
+        )
 }
 
 private const val PinArriveMs = 100
-private const val CardPlateAlpha = 0.5f
+private const val CardTransportEdgeAlpha = 0.1f
 private const val CollapsedNameWeight = 0.78f
 private const val CollapsedDescriptionWeight = 0.9f
 private const val CollapsedDescriptionInsetWeight = 0.55f
@@ -731,7 +740,7 @@ private fun CardPlaybackStrip(
         }
     }
     TransportCluster(
-        modifier = Modifier.cardPlate(),
+        modifier = Modifier.cardTransportChrome(),
         buttons = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
