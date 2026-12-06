@@ -37,9 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -496,11 +498,19 @@ private val CardDescription = AppText.TileSubtitle.copy(
     fontSize = 14.sp,
 )
 
+/** Soft light halo under collapsed glyphs — readable on dark art without a boxed plate. */
+private val CollapsedGlyphGlow = Shadow(
+    color = Color.White.copy(alpha = 0.9f),
+    offset = Offset.Zero,
+    blurRadius = 12f,
+)
+
 private val CollapsedCardTitle = AppText.TileTitle.copy(
     fontWeight = FontWeight.Bold,
     fontSize = 16.sp,
     lineHeight = 18.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
+    shadow = CollapsedGlyphGlow,
 )
 
 private val CollapsedCardByline = AppText.TileSubtitle.copy(
@@ -509,6 +519,7 @@ private val CollapsedCardByline = AppText.TileSubtitle.copy(
     fontSize = 11.sp,
     lineHeight = 13.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
+    shadow = CollapsedGlyphGlow,
 )
 
 private val CollapsedCardDescription = AppText.TileSubtitle.copy(
@@ -516,6 +527,7 @@ private val CollapsedCardDescription = AppText.TileSubtitle.copy(
     fontSize = 11.sp,
     lineHeight = 13.sp,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
+    shadow = CollapsedGlyphGlow,
 )
 
 data class ShownCard(
