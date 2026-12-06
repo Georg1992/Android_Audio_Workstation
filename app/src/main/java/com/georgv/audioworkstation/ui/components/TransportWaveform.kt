@@ -61,8 +61,8 @@ open class TransportWaveform {
     }
 
     private companion object {
-        /** Cyan accent — distinct from red playhead and charcoal marks/text. */
-        val VisualizerAccent = AppColors.Cyan
+        /** White line on the gray visualizer well — distinct from red playhead. */
+        val VisualizerAccent = AppColors.SurfaceRaised
         val LineInset = 8.dp
         val GlowWidth = 3.dp
         val Hairline = 1.dp

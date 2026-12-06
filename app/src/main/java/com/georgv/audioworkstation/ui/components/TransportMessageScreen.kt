@@ -1,11 +1,13 @@
 package com.georgv.audioworkstation.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -13,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.georgv.audioworkstation.core.audio.TransportWaveformTrace
@@ -46,7 +49,9 @@ open class TransportMessageScreen {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight(),
+                        .fillMaxHeight()
+                        .clip(VisualizerWellShape)
+                        .background(AppColors.SurfacePressed),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!visualizing && message != null) {
@@ -83,6 +88,8 @@ open class TransportMessageScreen {
         return "${screenClock(positionMs)}/${screenClock(durationMs)}"
     }
 }
+
+private val VisualizerWellShape = RoundedCornerShape(Dimens.SmallRadius)
 
 private const val ScreenClockRoundUpMs = 999L
 private const val SecondsPerMinute = 60L
