@@ -255,7 +255,7 @@ private fun IdentityPlate(
     }
     val titleStyle = remember(ink.glow) { CollapsedCardTitle.copy(shadow = ink.glow) }
     val bylineStyle = remember(ink.glow) { CollapsedCardByline.copy(shadow = ink.glow) }
-    val descriptionStyle = remember(ink.glow) { CardDescription.copy(shadow = ink.glow) }
+    val descriptionStyle = remember(ink.glow) { CollapsedCardDescription.copy(shadow = ink.glow) }
     val metaStyle = remember(ink.glow) { AppText.TileSubtitle.copy(shadow = ink.glow) }
     val description = card.description
     Column(
@@ -557,11 +557,6 @@ private const val CollapsedDescriptionInsetWeight = 0.55f
 private const val CollapsedPendingArtLuminance = 0.5f
 private const val CollapsedDarkArtThreshold = 0.48f
 private const val GlyphGlowBlur = 18f
-
-private val CardDescription = AppText.TileSubtitle.copy(
-    fontWeight = FontWeight.Medium,
-    fontSize = 14.sp,
-)
 
 private val CollapsedCardTitle = AppText.TileTitle.copy(
     fontWeight = FontWeight.Bold,

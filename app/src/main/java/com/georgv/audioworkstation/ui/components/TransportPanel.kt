@@ -147,7 +147,6 @@ internal fun TransportCluster(
     inputLocked: Boolean = false,
     buttons: @Composable ColumnScope.() -> Unit,
 ) {
-    val well = RoundedCornerShape(Dimens.SmallRadius)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -159,9 +158,7 @@ internal fun TransportCluster(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(Dimens.TransportTimelineHeight)
-                .clip(well)
-                .background(AppColors.Bg),
+                .height(Dimens.TransportTimelineHeight),
         ) {
             timeline()
         }
