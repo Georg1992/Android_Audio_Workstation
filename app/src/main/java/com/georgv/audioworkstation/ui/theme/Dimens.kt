@@ -52,8 +52,10 @@ object Dimens {
 
     // placeholder screens (Community, Library, Devices)
     val ScreenContentPadding = 16.dp
-    val CardShortcutArt = 56.dp
-    val CardOpenArt = 104.dp
+    /** Collapsed Library/Community list card — ~8 fit on SM-T220 (800×1340 @213dpi). */
+    val ProjectCardCollapsedHeight = 96.dp
+    /** Opened list card — fixed height so transport + identity do not stretch with content. */
+    val ProjectCardOpenedHeight = 220.dp
 
     // main tile narrow breakpoint
     val MainTileNarrowBreakpoint = 170.dp

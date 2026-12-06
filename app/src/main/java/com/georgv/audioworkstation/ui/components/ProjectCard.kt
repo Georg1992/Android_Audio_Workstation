@@ -1,8 +1,8 @@
 package com.georgv.audioworkstation.ui.components
 
 import android.graphics.BitmapFactory
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
@@ -46,9 +46,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.georgv.audioworkstation.R
 import com.georgv.audioworkstation.ui.theme.AppColors
@@ -82,15 +82,22 @@ fun ProjectCard(
             withContext(Dispatchers.IO) { BitmapFactory.decodeFile(path)?.asImageBitmap() }
         }
     }
+    val cardHeight by animateDpAsState(
+        targetValue = if (opening.opened) {
+            Dimens.ProjectCardOpenedHeight
+        } else {
+            Dimens.ProjectCardCollapsedHeight
+        },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "projectCardHeight",
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                ),
-            )
+            .height(cardHeight)
             .graphicsLayer {
                 this.shape = shape
                 clip = true
@@ -144,7 +151,7 @@ private fun ProjectCardFace(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .padding(Dimens.TileInnerPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
@@ -174,17 +181,24 @@ private fun OpenedCard(
     actions: @Composable RowScope.() -> Unit,
     playback: @Composable () -> Unit,
 ) {
-    IdentityPlate(
-        card = card,
-        onToggle = opening.onToggle,
-        onOpen = opening.onOpen,
-        actions = actions,
-        opened = true,
-    )
-    if (opening.mixAvailable) {
-        playback()
-    } else {
-        UnavailableMixTransport()
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+    ) {
+        Box(modifier = Modifier.weight(1f, fill = true).fillMaxWidth()) {
+            IdentityPlate(
+                card = card,
+                onToggle = opening.onToggle,
+                onOpen = opening.onOpen,
+                actions = actions,
+                opened = true,
+            )
+        }
+        if (opening.mixAvailable) {
+            playback()
+        } else {
+            UnavailableMixTransport()
+        }
     }
 }
 
@@ -203,6 +217,7 @@ private fun IdentityPlate(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .fillMaxHeight()
             .cardPlate()
             .padding(Dimens.Gap),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
@@ -221,8 +236,8 @@ private fun IdentityPlate(
                     text = card.title,
                     style = AppText.TileTitle,
                     color = AppColors.Line,
-                    maxLines = 2,
-                    softWrap = true,
+                    maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
                 val detail = card.detail
@@ -242,6 +257,7 @@ private fun IdentityPlate(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f, fill = true)
                 .clickable(onClick = onToggle),
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
         ) {
@@ -268,7 +284,7 @@ private fun IdentityPlate(
                     text = description,
                     style = CardDescription,
                     color = AppColors.Line,
-                    maxLines = 4,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -278,6 +294,8 @@ private fun IdentityPlate(
                     text = status,
                     style = AppText.TileSubtitle,
                     color = AppColors.iconMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             val progress = card.progress
@@ -304,57 +322,63 @@ private fun CollapsedIdentityPlate(
     card: ShownCard,
     onToggle: () -> Unit,
 ) {
-    Column(
+    val description = card.description
+    Row(
         modifier = Modifier
-            .widthIn(max = CollapsedPlateMaxWidth)
-            .wrapContentWidth(align = Alignment.Start)
+            .fillMaxWidth()
             .cardPlate()
             .clickable(onClick = onToggle)
             .padding(Dimens.Gap),
-        verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = card.title,
-            style = AppText.TileTitle,
-            color = AppColors.Line,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        val detail = card.detail
-        if (detail != null) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
+        ) {
             Text(
-                text = detail,
-                style = AppText.TileSubtitle,
-                color = AppColors.iconMuted,
-                maxLines = 1,
+                text = card.title,
+                style = CollapsedCardTitle,
+                color = AppColors.Line,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            val detail = card.detail
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = CollapsedCardByline,
+                    color = AppColors.iconMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (card.tags.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
+                ) {
+                    card.tags.forEach { tag ->
+                        Text(
+                            text = tag,
+                            style = AppText.TileSubtitle,
+                            color = AppColors.iconMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
-        val description = card.description
         if (description.isNotBlank()) {
             Text(
                 text = description,
                 style = CollapsedCardDescription,
                 color = AppColors.Line,
-                maxLines = 3,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
-        }
-        if (card.tags.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
-                verticalArrangement = Arrangement.spacedBy(Dimens.TightGap),
-            ) {
-                card.tags.forEach { tag ->
-                    Text(
-                        text = tag,
-                        style = AppText.TileSubtitle,
-                        color = AppColors.iconMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
         }
     }
 }
@@ -474,11 +498,25 @@ private fun Modifier.cardPlate(): Modifier {
 
 private const val PinArriveMs = 100
 private const val CardPlateAlpha = 0.5f
-private val CollapsedPlateMaxWidth = 220.dp
 
 private val CardDescription = AppText.TileSubtitle.copy(
     fontWeight = FontWeight.Medium,
     fontSize = 14.sp,
+)
+
+private val CollapsedCardTitle = AppText.TileTitle.copy(
+    fontWeight = FontWeight.Bold,
+    fontSize = 18.sp,
+    lineHeight = 22.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+)
+
+private val CollapsedCardByline = AppText.TileSubtitle.copy(
+    fontWeight = FontWeight.Medium,
+    fontStyle = FontStyle.Italic,
+    fontSize = 11.sp,
+    lineHeight = 13.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
 private val CollapsedCardDescription = AppText.TileSubtitle.copy(
