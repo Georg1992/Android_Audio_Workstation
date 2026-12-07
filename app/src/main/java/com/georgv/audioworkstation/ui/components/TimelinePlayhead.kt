@@ -29,8 +29,6 @@ import com.georgv.audioworkstation.ui.theme.Dimens
 import kotlin.math.roundToLong
 
 private val ScrubberPlayheadCapRadius = 4.dp
-/** Very short stem under the handle — not a tall full-height needle. */
-private val ScrubberPlayheadStickLength = 6.dp
 
 /**
  * Single source of truth for mapping timeline time to the shared waveform-column x axis.
@@ -201,27 +199,17 @@ fun TimelinePlayheadMarker(
 }
 
 /**
- * Minimal scrubber playhead: circle handle + very short stick (ref-style).
+ * Minimal scrubber playhead: red circle only (no stick).
  * Drawn last so it stays the top layer over the clean timeline.
  */
 internal fun DrawScope.drawScrubberPlayhead(
     x: Float,
-    lineWidthPx: Float,
+    @Suppress("UNUSED_PARAMETER") lineWidthPx: Float,
     capRadiusPx: Float,
 ) {
-    val stickLengthPx = ScrubberPlayheadStickLength.toPx()
-    val capY = capRadiusPx
-    val stickEndY = (capY + stickLengthPx).coerceAtMost(size.height)
-    drawLine(
-        color = AppColors.Red,
-        start = Offset(x, capY),
-        end = Offset(x, stickEndY),
-        strokeWidth = lineWidthPx,
-        cap = StrokeCap.Round,
-    )
     drawCircle(
         color = AppColors.Red,
         radius = capRadiusPx,
-        center = Offset(x, capY),
+        center = Offset(x, capRadiusPx),
     )
 }
