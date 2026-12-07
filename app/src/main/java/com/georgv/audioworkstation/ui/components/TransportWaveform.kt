@@ -19,7 +19,6 @@ import kotlin.math.sign
  * One line for the transport screen.
  * At rest it lies flat. While samples arrive it follows them.
  * Clean modern scope: dark well, soft white glow, dim mirrored reflection.
- * Mild sawtooth corners — sharper than a sine, gentler than lightning chaos.
  * Quiet levels are expanded so soft audio still moves the line clearly.
  * Subclass and override [Line] to change the stroke.
  */
@@ -37,42 +36,57 @@ open class TransportWaveform {
             val sampleLast = samples.lastIndex
             val primary = Path()
             val mirror = Path()
-            var prevX = inset
-            var prevY = mid
-            primary.moveTo(prevX, prevY)
-            mirror.moveTo(prevX, prevY)
             for (index in samples.indices) {
                 val sample = amplifyQuiet(samples[index])
                 val x = inset + span * index / sampleLast
                 val y = mid - sample * reach
                 val mirrorY = mid + sample * reach
-                if (index > 0) {
-                    // Mild saw: hold the previous level, then hard corner into the new sample.
-                    val holdX = prevX + (x - prevX) * SawHold
-                    primary.lineTo(holdX, prevY)
-                    mirror.lineTo(holdX, mid * 2f - prevY)
+                if (index == 0) {
+                    primary.moveTo(x, y)
+                    mirror.moveTo(x, mirrorY)
+                } else {
+                    primary.lineTo(x, y)
+                    mirror.lineTo(x, mirrorY)
                 }
-                primary.lineTo(x, y)
-                mirror.lineTo(x, mirrorY)
-                prevX = x
-                prevY = y
             }
 
-            val glowStroke = Stroke(
-                width = GlowWidth.toPx(),
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
+            drawPath(
+                path = mirror,
+                color = MirrorGlow,
+                style = Stroke(
+                    width = GlowWidth.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
             )
-            val coreStroke = Stroke(
-                width = Hairline.toPx(),
-                cap = StrokeCap.Butt,
-                join = StrokeJoin.Miter,
-                miter = MiterLimit,
+            drawPath(
+                path = mirror,
+                color = MirrorTrace,
+                style = Stroke(
+                    width = Hairline.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
             )
-            drawPath(path = mirror, color = MirrorGlow, style = glowStroke)
-            drawPath(path = mirror, color = MirrorTrace, style = coreStroke)
-            drawPath(path = primary, color = TraceGlow, style = glowStroke)
-            drawPath(path = primary, color = TraceCore, style = coreStroke)
+
+            drawPath(
+                path = primary,
+                color = TraceGlow,
+                style = Stroke(
+                    width = GlowWidth.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+            drawPath(
+                path = primary,
+                color = TraceCore,
+                style = Stroke(
+                    width = Hairline.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
         }
     }
 
@@ -86,11 +100,10 @@ open class TransportWaveform {
         val Hairline = 1.5.dp
         val GlowWidth = 4.dp
         const val LineReach = 0.42f
+        /** Linear boost after soft-level expansion. */
         const val Gain = 4.2f
+        /** Exponent under 1 expands quiet magnitudes so soft audio still reads. */
         const val QuietExpand = 0.55f
-        /** Fraction of the step that holds the previous level before the hard saw corner. */
-        const val SawHold = 0.72f
-        const val MiterLimit = 6f
 
         fun amplifyQuiet(raw: Float): Float {
             val magnitude = abs(raw).coerceIn(0f, 1f)
