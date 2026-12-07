@@ -90,7 +90,7 @@ open class TransportMessageScreen {
 }
 
 private val VisualizerWellShape = RoundedCornerShape(Dimens.SmallRadius)
-private val VisualizerWellFill = AppColors.Line
+private val VisualizerWellFill = AppColors.SurfacePressed
 
 private const val ScreenClockRoundUpMs = 999L
 private const val SecondsPerMinute = 60L

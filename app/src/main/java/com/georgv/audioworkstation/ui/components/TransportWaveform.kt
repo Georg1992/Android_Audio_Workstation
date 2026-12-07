@@ -61,8 +61,8 @@ open class TransportWaveform {
     }
 
     private companion object {
-        /** Green line on the black visualizer well — distinct from red playhead. */
-        val VisualizerAccent = AppColors.Green
+        /** Black line on the light gray visualizer well — distinct from red playhead. */
+        val VisualizerAccent = AppColors.Line
         val LineInset = 8.dp
         val GlowWidth = 3.dp
         val Hairline = 1.dp
