@@ -92,13 +92,14 @@ class ShareSelectionTest {
         )
         val api = ScriptedApi(
             listOf(
+                """{"storageKey":"mix","alreadyStored":true}""",
                 """{"id":"project-a"}""",
                 """{"storageKey":"mix","alreadyStored":true}""",
                 "",
                 """{"projects":[]}""",
                 """{"id":"project-a"}""",
             ),
-            failAt = 2,
+            failAt = 3,
         )
         val share = HttpProjectShare(
             sessions = FixedSession(session),
@@ -116,9 +117,10 @@ class ShareSelectionTest {
                 failed = error.message == "share api status 404"
             }
             assertTrue(failed)
-            assertEquals("/shared-projects", api.paths.first())
-            assertEquals("/shared-projects/project-a/uploads", api.paths[1])
-            assertEquals(listOf("POST", "POST", "POST", "DELETE"), api.methods)
+            assertEquals("/shared-objects", api.paths.first())
+            assertEquals("/shared-projects", api.paths[1])
+            assertEquals("/shared-projects/project-a/uploads", api.paths[2])
+            assertEquals(listOf("POST", "POST", "POST", "POST", "DELETE"), api.methods)
             assertEquals("/shared-projects/project-a", api.paths.last())
             val project = dao.projects.value.single()
             assertEquals(SyncStatus.LOCAL, project.syncStatus)
@@ -147,10 +149,7 @@ class ShareSelectionTest {
         val mix = File.createTempFile("share-mix-fail", ".wav")
         writeConstantPcm16Wav(mix, 1, frameCount = 2_000, sampleRateHz = 1_000)
         val dao = MemoryProjectDao(ProjectEntity(id = "project-a", name = "Showcase"), emptyList())
-        val api = ScriptedApi(
-            listOf("""{"id":"project-a"}""", "", """{"projects":[]}""", """{"id":"project-a"}"""),
-            failAt = 1,
-        )
+        val api = ScriptedApi(listOf("", """{"projects":[]}"""), failAt = 0)
         val share = HttpProjectShare(
             sessions = FixedSession(session),
             accounts = IdleAccounts(),
@@ -167,15 +166,8 @@ class ShareSelectionTest {
                 failed = error.message == "share api status 404"
             }
             assertTrue(failed)
-            assertEquals(
-                listOf(
-                    "/shared-projects",
-                    "/shared-projects/project-a/uploads",
-                    "/shared-projects/project-a",
-                ),
-                api.paths,
-            )
-            assertEquals(listOf("POST", "POST", "DELETE"), api.methods)
+            assertEquals(listOf("/shared-objects", "/shared-projects"), api.paths)
+            assertEquals(listOf("POST", "GET"), api.methods)
             assertEquals(SyncStatus.LOCAL, dao.projects.value.single().syncStatus)
         } finally {
             mix.delete()
@@ -194,13 +186,14 @@ class ShareSelectionTest {
         )
         val api = ScriptedApi(
             listOf(
+                """{"storageKey":"mix","alreadyStored":true}""",
                 """{"id":"project-a"}""",
                 """{"storageKey":"mix","alreadyStored":true}""",
                 """{"storageKey":"mix"}""",
                 "",
                 community("Owner"),
             ),
-            failAt = 3,
+            failAt = 4,
         )
         val share = HttpProjectShare(
             sessions = FixedSession(session),
@@ -212,7 +205,7 @@ class ShareSelectionTest {
         ).also { ready -> ready.mixConverter = WavToAac(RoundTripAac()) }
         try {
             share.share("project-a")
-            assertEquals(listOf("POST", "POST", "POST", "POST", "GET"), api.methods)
+            assertEquals(listOf("POST", "POST", "POST", "POST", "POST", "GET"), api.methods)
             assertEquals("/shared-projects", api.paths.last())
             val project = dao.projects.value.single()
             assertEquals(SyncStatus.SYNCED, project.syncStatus)
@@ -240,7 +233,7 @@ class ShareSelectionTest {
         try {
             share.share("project-a")
             assertEquals(listOf("POST", "GET"), api.methods)
-            assertEquals(listOf("/shared-projects", "/shared-projects"), api.paths)
+            assertEquals(listOf("/shared-objects", "/shared-projects"), api.paths)
             val project = dao.projects.value.single()
             assertEquals(SyncStatus.SYNCED, project.syncStatus)
             assertEquals("account-1", project.ownerUserId)
@@ -285,12 +278,13 @@ class ShareSelectionTest {
         val dao = MemoryProjectDao(ProjectEntity(id = "project-a", name = "Showcase"), emptyList())
         val api = ScriptedApi(
             listOf(
+                """{"storageKey":"mix","alreadyStored":true}""",
                 """{"id":"project-a"}""",
                 """{"storageKey":"mix","alreadyStored":true}""",
                 """{"storageKey":"mix"}""",
             ),
-            failAt = 3,
-            alsoFailAt = 4,
+            failAt = 4,
+            alsoFailAt = 5,
         )
         val share = HttpProjectShare(
             sessions = FixedSession(session),
@@ -302,7 +296,7 @@ class ShareSelectionTest {
         ).also { ready -> ready.mixConverter = WavToAac(RoundTripAac()) }
         try {
             share.share("project-a")
-            assertEquals(listOf("POST", "POST", "POST", "POST", "GET"), api.methods)
+            assertEquals(listOf("POST", "POST", "POST", "POST", "POST", "GET"), api.methods)
             assertEquals(SyncStatus.SYNCED, dao.projects.value.single().syncStatus)
             assertEquals("account-1", dao.projects.value.single().ownerUserId)
         } finally {
@@ -421,6 +415,7 @@ class ShareSelectionTest {
         )
         val api = ScriptedApi(
             listOf(
+                """{"storageKey":"mix","alreadyStored":true}""",
                 """{"id":"project-a"}""",
                 """{"storageKey":"mix","alreadyStored":true}""",
                 """{"storageKey":"mix"}""",
@@ -439,7 +434,10 @@ class ShareSelectionTest {
         ).also { ready -> ready.mixConverter = WavToAac(RoundTripAac()) }
         try {
             share.share("project-a")
-            assertEquals(listOf("/shared-projects", "/shared-projects/project-a/uploads"), api.paths.take(2))
+            assertEquals(listOf("/shared-objects", "/shared-projects"), api.paths.take(2))
+            val created = JSONObject(api.sent[1])
+            assertTrue(created.getString("contentHash").matches(Regex("^[0-9a-f]{64}$")))
+            assertTrue(created.getLong("size") > 0L)
             assertEquals(0, objects.puts)
             assertEquals("abc", audio.readText())
             val stored = dao.tracks.value.single()
@@ -469,6 +467,7 @@ class ShareSelectionTest {
         )
         val api = ScriptedApi(
             listOf(
+                """{"storageKey":"mix","alreadyStored":true}""",
                 """{"id":"project-a"}""",
                 """{"storageKey":"mix","alreadyStored":true}""",
                 """{"storageKey":"mix"}""",
@@ -488,7 +487,7 @@ class ShareSelectionTest {
         try {
             share.share("project-a")
             assertEquals(1, objects.puts)
-            assertEquals(List(6) { "access-token" }, api.tokens)
+            assertEquals(List(7) { "access-token" }, api.tokens)
             assertTrue(audio.isFile)
             assertEquals("abc", audio.readText())
         } finally {
@@ -506,6 +505,7 @@ class ShareSelectionTest {
         val stored = MemorySession(session.copy(token = jwtWithExp(1)))
         val api = ScriptedApi(
             listOf(
+                """{"storageKey":"mix","alreadyStored":true}""",
                 """{"id":"project-a"}""",
                 """{"storageKey":"mix","alreadyStored":true}""",
                 """{"storageKey":"mix"}""",
@@ -530,7 +530,7 @@ class ShareSelectionTest {
         ).also { ready -> ready.mixConverter = WavToAac(RoundTripAac()) }
         try {
             share.share("project-a")
-            assertEquals(List(6) { "fresh-access" }, api.tokens)
+            assertEquals(List(7) { "fresh-access" }, api.tokens)
             assertEquals("fresh-access", stored.current()?.token)
         } finally {
             audio.delete()

@@ -40,6 +40,8 @@ class HttpProjectShare(
         var mixStored = false
         val failure = try {
             runCatching {
+                val hash = sha256Hex(sharedMix)
+                storeObject(session, hash, sharedMix)
                 post(
                     session,
                     "/shared-projects",
@@ -47,6 +49,8 @@ class HttpProjectShare(
                         .put("id", project.id)
                         .put("title", project.name.orEmpty())
                         .put("ownerName", session.name)
+                        .put("contentHash", hash)
+                        .put("size", sharedMix.length())
                         .toString(),
                 )
                 published = true
@@ -274,6 +278,18 @@ class HttpProjectShare(
         val file = File(path)
         if (!file.isFile) error("shared project has no mix")
         return file
+    }
+
+    private fun storeObject(session: AccountSession, hash: String, file: File) {
+        val upload = post(
+            session,
+            "/shared-objects",
+            JSONObject().put("contentHash", hash).put("size", file.length()).toString(),
+        )
+        if (upload.getBoolean("alreadyStored")) return
+        val url = upload.getString("uploadUrl")
+        if (url.isBlank()) error("share api did not return an upload url")
+        objects.put(url, headers(upload), file)
     }
 
     private fun storeSharedMix(session: AccountSession, projectId: String, aac: File) {
