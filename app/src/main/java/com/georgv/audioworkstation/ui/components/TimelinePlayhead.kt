@@ -21,14 +21,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.georgv.audioworkstation.ui.theme.AppColors
+import com.georgv.audioworkstation.ui.theme.AppOpacity
 import com.georgv.audioworkstation.ui.theme.Dimens
 import kotlin.math.roundToLong
 
-private val ScrubberPlayheadCapRadius = 3.dp
+private val ScrubberPlayheadCapRadius = 4.dp
+private val ScrubberPlayheadRingWidth = 1.dp
 
 /**
  * Single source of truth for mapping timeline time to the shared waveform-column x axis.
@@ -198,22 +201,49 @@ fun TimelinePlayheadMarker(
     }
 }
 
+/**
+ * Modern scrubber playhead: soft glow stem, crisp core, ringed handle.
+ * Drawn last so it stays the top layer over the clean timeline.
+ */
 internal fun DrawScope.drawScrubberPlayhead(
     x: Float,
     lineWidthPx: Float,
     capRadiusPx: Float,
 ) {
     val capY = capRadiusPx
+    val glowWidth = lineWidthPx * PlayheadGlowWidthFactor
+    drawLine(
+        color = AppColors.Red.copy(alpha = AppOpacity.disabled),
+        start = Offset(x, capY),
+        end = Offset(x, size.height),
+        strokeWidth = glowWidth,
+        cap = StrokeCap.Round,
+    )
     drawLine(
         color = AppColors.Red,
         start = Offset(x, capY),
         end = Offset(x, size.height),
         strokeWidth = lineWidthPx,
-        cap = StrokeCap.Butt,
+        cap = StrokeCap.Round,
+    )
+    drawCircle(
+        color = AppColors.Red.copy(alpha = AppOpacity.disabled * PlayheadHandleGlowAlphaFactor),
+        radius = capRadiusPx * PlayheadHandleGlowRadiusFactor,
+        center = Offset(x, capY),
     )
     drawCircle(
         color = AppColors.Red,
         radius = capRadiusPx,
         center = Offset(x, capY),
     )
+    drawCircle(
+        color = AppColors.SurfaceRaised,
+        radius = capRadiusPx,
+        center = Offset(x, capY),
+        style = Stroke(width = ScrubberPlayheadRingWidth.toPx()),
+    )
 }
+
+private const val PlayheadGlowWidthFactor = 3.2f
+private const val PlayheadHandleGlowRadiusFactor = 1.55f
+private const val PlayheadHandleGlowAlphaFactor = 0.55f

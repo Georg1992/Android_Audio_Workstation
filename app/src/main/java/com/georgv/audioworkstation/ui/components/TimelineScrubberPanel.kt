@@ -51,8 +51,8 @@ private const val TimelineTrackCenterFraction = 0.32f
 private const val TimelineTickHalfFraction = 0.1f
 private const val TimelineMinorTickHalfFraction = 0.05f
 private val TimelineTrackStroke = 1.dp
-private val TimelinePlayheadWidth = 1.dp
-private val TimelinePlayheadCapRadius = 3.dp
+private val TimelinePlayheadWidth = 1.5.dp
+private val TimelinePlayheadCapRadius = 4.dp
 private val TimelineMarkSize = 10.sp
 /** Idle opened-card ruler when mix duration is not loaded yet — keeps marks visible before play. */
 private const val IdleRulerDurationMs = 60_000L
