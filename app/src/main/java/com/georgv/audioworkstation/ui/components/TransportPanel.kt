@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -174,8 +175,7 @@ internal fun Modifier.transportControlChrome(
     shape: Shape,
     fill: Color,
 ): Modifier =
-    shadow(elevation = Dimens.ControlElevation, shape = shape)
-        .background(fill)
+    background(fill, shape)
 
 internal fun Modifier.transportChrome(): Modifier {
     val shape = RoundedCornerShape(Dimens.TransportPanelRadius)
@@ -238,13 +238,23 @@ internal fun TransportButton(
     Box(
         modifier = Modifier
             .size(Dimens.TransportButtonSize)
-            .transportControlChrome(shape = shape, fill = bgColor),
+            .then(
+                if (bgColor.alpha > 0f) {
+                    Modifier.transportControlChrome(shape = shape, fill = bgColor)
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center
     ) {
         IconButton(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.size(Dimens.TransportButtonSize),
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Transparent,
+                disabledContainerColor = Color.Transparent,
+            ),
         ) {
             Box(
                 modifier = Modifier.alpha(if (enabled) 1f else AppOpacity.disabled)

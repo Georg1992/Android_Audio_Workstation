@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.georgv.audioworkstation.R
 import com.georgv.audioworkstation.ui.theme.AppColors
@@ -128,6 +129,8 @@ fun ProjectCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(cardHeight)
+            // Same lift as MainTile: PanelElevation shadow, no border plate.
+            .shadow(elevation = Dimens.PanelElevation, shape = shape, clip = false)
             .graphicsLayer {
                 this.shape = shape
                 clip = true
@@ -261,7 +264,12 @@ private fun IdentityPlate(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .padding(Dimens.Gap),
+            .padding(
+                start = Dimens.Gap + IdentityGlyphStartPad,
+                end = Dimens.Gap,
+                top = Dimens.Gap,
+                bottom = Dimens.Gap,
+            ),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
         Row(
@@ -385,7 +393,12 @@ private fun CollapsedIdentityPlate(
             .fillMaxWidth()
             .fillMaxHeight()
             .clickable(onClick = onToggle)
-            .padding(horizontal = Dimens.Gap, vertical = Dimens.TightGap),
+            .padding(
+                start = Dimens.Gap + IdentityGlyphStartPad,
+                end = Dimens.Gap,
+                top = Dimens.Gap,
+                bottom = Dimens.Gap,
+            ),
         horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
         verticalAlignment = Alignment.Top,
     ) {
@@ -464,7 +477,7 @@ private fun UnavailableMixTransport() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TransportButton(
-                    paint = TransportButtonPaint(AppColors.SurfaceRaised, AppColors.SurfaceRaised),
+                    paint = CardTransportButtonPaint,
                     enabled = false,
                     isActive = false,
                     onClick = {},
@@ -477,7 +490,7 @@ private fun UnavailableMixTransport() {
                     )
                 }
                 TransportButton(
-                    paint = TransportButtonPaint(AppColors.SurfaceRaised, AppColors.SurfaceRaised),
+                    paint = CardTransportButtonPaint,
                     enabled = false,
                     isActive = false,
                     onClick = {},
@@ -540,17 +553,16 @@ fun CardActionButton(
     }
 }
 
-/** One monolithic translucent chrome on opened cards; controls stay solid. */
+/** One translucent chrome fill on opened cards — no inner plate; icons sit on this panel. */
 private fun Modifier.cardTransportChrome(): Modifier {
     val shape = RoundedCornerShape(Dimens.TransportPanelRadius)
-    return shadow(elevation = Dimens.PanelElevation, shape = shape, clip = false)
-        .background(AppColors.SurfaceRaised.copy(alpha = CardTransportPanelAlpha), shape)
+    return background(AppColors.SurfaceRaised.copy(alpha = CardTransportPanelAlpha), shape)
         .clip(shape)
 }
 
 private const val PinArriveMs = 100
-/** Single frosted fill — translucent enough that art reads through; no nested inner plate. */
-private const val CardTransportPanelAlpha = 0.55f
+/** Single frosted panel fill; timeline/visualizer/icons sit on this only. */
+private const val CardTransportPanelAlpha = 0.85f
 private const val CollapsedNameWeight = 0.78f
 private const val CollapsedDescriptionWeight = 0.9f
 private const val CollapsedDescriptionInsetWeight = 0.55f
@@ -561,6 +573,13 @@ private const val OpenedDescriptionInsetWeight = 0.08f
 private const val CollapsedPendingArtLuminance = 0.5f
 private const val CollapsedDarkArtThreshold = 0.48f
 private const val GlyphGlowBlur = 18f
+/** Clears italic overhang + glow so “от …” is not clipped at the card’s left edge. */
+private val IdentityGlyphStartPad = 10.dp
+/** Card transport: no resting plate — green only while playing; icons otherwise on panel chrome. */
+private val CardTransportButtonPaint = TransportButtonPaint(
+    active = AppColors.Green,
+    resting = Color.Transparent,
+)
 
 private val CollapsedCardTitle = AppText.TileTitle.copy(
     fontWeight = FontWeight.Bold,
@@ -747,7 +766,7 @@ private fun CardPlaybackStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TransportButton(
-                    paint = TransportButtonPaint(AppColors.Green, AppColors.SurfaceRaised),
+                    paint = CardTransportButtonPaint,
                     enabled = true,
                     isActive = playing,
                     onClick = onPlay,
@@ -760,7 +779,7 @@ private fun CardPlaybackStrip(
                     )
                 }
                 TransportButton(
-                    paint = TransportButtonPaint(AppColors.SurfaceRaised, AppColors.SurfaceRaised),
+                    paint = CardTransportButtonPaint,
                     enabled = true,
                     isActive = false,
                     onClick = onStop,

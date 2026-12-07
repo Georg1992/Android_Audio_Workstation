@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -14,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.georgv.audioworkstation.core.audio.TransportWaveformTrace
@@ -25,7 +23,7 @@ import com.georgv.audioworkstation.ui.theme.Dimens
 /**
  * Small transport display to the right of play and stop.
  * A message when one applies, a flat line at rest, and the waveform while audio plays.
- * The clock sits on the right of the same screen.
+ * The clock sits on the right of the same screen — no well/plate fill; sits on panel chrome.
  * Subclass and override [Show] to change the screen.
  */
 open class TransportMessageScreen {
@@ -48,8 +46,7 @@ open class TransportMessageScreen {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
-                        .clip(VisualizerWellShape),
+                        .fillMaxHeight(),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!visualizing && message != null) {
@@ -86,8 +83,6 @@ open class TransportMessageScreen {
         return "${screenClock(positionMs)}/${screenClock(durationMs)}"
     }
 }
-
-private val VisualizerWellShape = RoundedCornerShape(Dimens.SmallRadius)
 
 private const val ScreenClockRoundUpMs = 999L
 private const val SecondsPerMinute = 60L
