@@ -101,9 +101,9 @@ open class TransportWaveform {
         val GlowWidth = 4.dp
         const val LineReach = 0.42f
         /** Linear boost after soft-level expansion. */
-        const val Gain = 4.2f
+        const val Gain = 3.3f
         /** Exponent under 1 expands quiet magnitudes so soft audio still reads. */
-        const val QuietExpand = 0.55f
+        const val QuietExpand = 0.62f
 
         fun amplifyQuiet(raw: Float): Float {
             val magnitude = abs(raw).coerceIn(0f, 1f)
