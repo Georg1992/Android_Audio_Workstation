@@ -1,7 +1,6 @@
 package com.georgv.audioworkstation.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
@@ -221,8 +222,9 @@ fun MasterOutputPeakIndicator(
 }
 
 /**
- * [active] is a slight accent (icon tint + outline) while playing/recording —
- * never a filled green/red plate. [resting] is the chrome fill.
+ * [active] is the analog green/red glow color while playing/recording.
+ * Icons stay black; active is a soft halo only — never a filled or outlined plate.
+ * [resting] is the chrome fill.
  */
 internal data class TransportButtonPaint(
     val active: Color,
@@ -239,7 +241,7 @@ internal fun TransportButton(
 ) {
     val shape = RoundedCornerShape(Dimens.MediumRadius)
     val active = enabled && isActive
-    val contentColor = if (active) paint.active else AppColors.Line
+    val glow = paint.active
 
     Box(
         modifier = Modifier
@@ -247,13 +249,6 @@ internal fun TransportButton(
             .then(
                 if (paint.resting.alpha > 0f) {
                     Modifier.transportControlChrome(shape = shape, fill = paint.resting)
-                } else {
-                    Modifier
-                },
-            )
-            .then(
-                if (active) {
-                    Modifier.border(width = Dimens.Stroke, color = paint.active, shape = shape)
                 } else {
                     Modifier
                 },
@@ -270,10 +265,35 @@ internal fun TransportButton(
             ),
         ) {
             Box(
-                modifier = Modifier.alpha(if (enabled) 1f else AppOpacity.disabled)
+                modifier = Modifier
+                    .alpha(if (enabled) 1f else AppOpacity.disabled)
+                    .then(
+                        if (active) {
+                            Modifier.drawBehind {
+                                val radius = size.minDimension * ActiveGlowRadiusFraction
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            glow.copy(alpha = ActiveGlowCoreAlpha),
+                                            glow.copy(alpha = ActiveGlowMidAlpha),
+                                            glow.copy(alpha = 0f),
+                                        ),
+                                    ),
+                                    radius = radius,
+                                )
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                content(contentColor)
+                content(AppColors.Line)
             }
         }
     }
 }
+
+private const val ActiveGlowRadiusFraction = 0.72f
+private const val ActiveGlowCoreAlpha = 0.55f
+private const val ActiveGlowMidAlpha = 0.22f
