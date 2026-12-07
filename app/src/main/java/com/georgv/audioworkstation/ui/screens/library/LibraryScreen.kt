@@ -420,7 +420,7 @@ private fun LibraryProjectContent(
                                 )
                                 CardActionButton(
                                     onClick = { handlers.onShare(item) },
-                                    fill = AppColors.SurfaceRaised,
+                                    fill = if (shared) AppColors.Green else AppColors.SurfaceRaised,
                                     enabled = !sharing,
                                 ) {
                                     if (sharing) {
