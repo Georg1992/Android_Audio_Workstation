@@ -51,8 +51,11 @@ private const val TimelineTrackCenterFraction = 0.32f
 private const val TimelineTickHalfFraction = 0.1f
 private const val TimelineMinorTickHalfFraction = 0.05f
 private val TimelineTrackStroke = 1.dp
+private val TimelinePlayedTrackStroke = 3.dp
 private val TimelinePlayheadWidth = 1.5.dp
 private val TimelinePlayheadCapRadius = 4.dp
+/** Half-transparent red played region left of the playhead (YouTube-style). */
+private const val TimelinePlayedFillAlpha = 0.5f
 private val TimelineMarkSize = 10.sp
 /** Idle opened-card ruler when mix duration is not loaded yet — keeps marks visible before play. */
 private const val IdleRulerDurationMs = 60_000L
@@ -286,6 +289,11 @@ private fun TimelineScrubberWaveformSlot(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val trackY = size.height * TimelineTrackCenterFraction
             val stroke = TimelineTrackStroke.toPx()
+            val playheadX = timelineMsToX(
+                timeMs = playheadPositionMs,
+                timelineDurationMs = rulerDurationMs,
+                contentWidthPx = size.width,
+            )
             drawLine(
                 color = AppColors.Line.copy(alpha = TimelineTrackAlpha),
                 start = Offset(0f, trackY),
@@ -293,6 +301,15 @@ private fun TimelineScrubberWaveformSlot(
                 strokeWidth = stroke,
                 cap = StrokeCap.Round,
             )
+            if (playheadX > 0f) {
+                drawLine(
+                    color = AppColors.Red.copy(alpha = TimelinePlayedFillAlpha),
+                    start = Offset(0f, trackY),
+                    end = Offset(playheadX, trackY),
+                    strokeWidth = TimelinePlayedTrackStroke.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
             ticks.forEach { tick ->
                 val tickHalf = size.height * if (tick.isMajor) {
                     TimelineTickHalfFraction
