@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -222,9 +223,9 @@ fun MasterOutputPeakIndicator(
 }
 
 /**
- * [active] is the analog green/red glow color while playing/recording.
- * Icons stay black; active is a soft halo only — never a filled or outlined plate.
- * [resting] is the chrome fill.
+ * [active] is the analog green/red glow while playing/recording.
+ * Icons stay black; active is a layered circular bloom (Spotify/Apple-style accent
+ * presence without a filled rounded-rect button plate). [resting] is chrome fill.
  */
 internal data class TransportButtonPaint(
     val active: Color,
@@ -269,19 +270,7 @@ internal fun TransportButton(
                     .alpha(if (enabled) 1f else AppOpacity.disabled)
                     .then(
                         if (active) {
-                            Modifier.drawBehind {
-                                val radius = size.minDimension * ActiveGlowRadiusFraction
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(
-                                            glow.copy(alpha = ActiveGlowCoreAlpha),
-                                            glow.copy(alpha = ActiveGlowMidAlpha),
-                                            glow.copy(alpha = 0f),
-                                        ),
-                                    ),
-                                    radius = radius,
-                                )
-                            }
+                            Modifier.drawBehind { drawActiveTransportGlow(glow) }
                         } else {
                             Modifier
                         },
@@ -294,6 +283,36 @@ internal fun TransportButton(
     }
 }
 
-private const val ActiveGlowRadiusFraction = 0.72f
-private const val ActiveGlowCoreAlpha = 0.55f
-private const val ActiveGlowMidAlpha = 0.22f
+/** Wide outer bloom + bright lamp core — readable premium active, still circular/analog. */
+private fun DrawScope.drawActiveTransportGlow(glow: Color) {
+    val minDim = size.minDimension
+    drawCircle(
+        brush = Brush.radialGradient(
+            colorStops = arrayOf(
+                0f to glow.copy(alpha = ActiveGlowHotAlpha),
+                ActiveGlowCoreStop to glow.copy(alpha = ActiveGlowCoreAlpha),
+                ActiveGlowMidStop to glow.copy(alpha = ActiveGlowMidAlpha),
+                1f to glow.copy(alpha = 0f),
+            ),
+        ),
+        radius = minDim * ActiveGlowOuterRadiusFraction,
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                glow.copy(alpha = ActiveGlowLampAlpha),
+                glow.copy(alpha = 0f),
+            ),
+        ),
+        radius = minDim * ActiveGlowLampRadiusFraction,
+    )
+}
+
+private const val ActiveGlowOuterRadiusFraction = 0.98f
+private const val ActiveGlowLampRadiusFraction = 0.42f
+private const val ActiveGlowHotAlpha = 0.95f
+private const val ActiveGlowCoreAlpha = 0.7f
+private const val ActiveGlowMidAlpha = 0.35f
+private const val ActiveGlowLampAlpha = 0.55f
+private const val ActiveGlowCoreStop = 0.22f
+private const val ActiveGlowMidStop = 0.55f
