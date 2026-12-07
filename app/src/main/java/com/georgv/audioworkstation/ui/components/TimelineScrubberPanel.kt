@@ -47,7 +47,6 @@ private val ScrubberPanelShape = RoundedCornerShape(Dimens.TileRadius)
 private const val TimelineTrackAlpha = 0.35f
 private const val TimelineTickAlpha = 0.72f
 private const val TimelineMinorTickAlpha = 0.4f
-private const val TimelineTrackCenterFraction = 0.32f
 private const val TimelineTickHalfFraction = 0.1f
 private const val TimelineMinorTickHalfFraction = 0.05f
 private val TimelineTrackStroke = 1.dp
@@ -274,6 +273,7 @@ private fun TimelineScrubberWaveformSlot(
             .fillMaxSize()
             .drawWithContent {
                 drawContent()
+                val trackY = size.height * ScrubberTimelineTrackCenterFraction
                 val x = timelineMsToX(
                     timeMs = playheadPositionMs,
                     timelineDurationMs = rulerDurationMs,
@@ -283,11 +283,12 @@ private fun TimelineScrubberWaveformSlot(
                     x = x,
                     lineWidthPx = playheadWidthPx,
                     capRadiusPx = playheadCapRadiusPx,
+                    trackCenterY = trackY,
                 )
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val trackY = size.height * TimelineTrackCenterFraction
+            val trackY = size.height * ScrubberTimelineTrackCenterFraction
             val stroke = TimelineTrackStroke.toPx()
             val playheadX = timelineMsToX(
                 timeMs = playheadPositionMs,

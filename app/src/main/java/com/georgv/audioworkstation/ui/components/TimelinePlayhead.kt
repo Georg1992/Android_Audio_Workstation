@@ -29,6 +29,8 @@ import com.georgv.audioworkstation.ui.theme.Dimens
 import kotlin.math.roundToLong
 
 private val ScrubberPlayheadCapRadius = 4.dp
+/** Matches the scrubber timeline track Y so the circle sits on the ruler line. */
+internal const val ScrubberTimelineTrackCenterFraction = 0.32f
 
 /**
  * Single source of truth for mapping timeline time to the shared waveform-column x axis.
@@ -185,7 +187,12 @@ fun TimelinePlayheadMarker(
             )
 
         if (showTopHandle) {
-            drawScrubberPlayhead(x = x, lineWidthPx = lineWidthPx, capRadiusPx = capRadiusPx)
+            drawScrubberPlayhead(
+                x = x,
+                lineWidthPx = lineWidthPx,
+                capRadiusPx = capRadiusPx,
+                trackCenterY = size.height * ScrubberTimelineTrackCenterFraction,
+            )
         } else {
             drawLine(
                 color = lineColor,
@@ -199,17 +206,18 @@ fun TimelinePlayheadMarker(
 }
 
 /**
- * Minimal scrubber playhead: red circle only (no stick).
+ * Minimal scrubber playhead: red circle only (no stick), centered on the timeline track.
  * Drawn last so it stays the top layer over the clean timeline.
  */
 internal fun DrawScope.drawScrubberPlayhead(
     x: Float,
     @Suppress("UNUSED_PARAMETER") lineWidthPx: Float,
     capRadiusPx: Float,
+    trackCenterY: Float,
 ) {
     drawCircle(
         color = AppColors.Red,
         radius = capRadiusPx,
-        center = Offset(x, capRadiusPx),
+        center = Offset(x, trackCenterY),
     )
 }
