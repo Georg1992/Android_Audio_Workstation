@@ -94,8 +94,8 @@ open class TransportWaveform {
         val MirrorTrace = AppColors.Line.copy(alpha = AppOpacity.subtle * 0.7f)
         val MirrorGlow = AppColors.Line.copy(alpha = AppOpacity.disabled * 0.28f)
         val LineInset = 6.dp
-        val Hairline = 1.5.dp
-        val GlowWidth = 4.dp
+        val Hairline = 1.dp
+        val GlowWidth = 2.5.dp
         const val LineReach = 0.42f
         /** Linear boost after soft-level expansion. */
         const val Gain = 3.3f
