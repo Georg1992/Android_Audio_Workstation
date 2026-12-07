@@ -58,7 +58,7 @@ open class TransportMessageScreen {
                         Text(
                             text = message,
                             style = AppText.TileSubtitle,
-                            color = AppColors.Cyan,
+                            color = AppColors.SurfaceRaised,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
