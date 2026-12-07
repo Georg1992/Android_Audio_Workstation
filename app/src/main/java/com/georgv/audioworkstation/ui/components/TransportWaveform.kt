@@ -18,7 +18,7 @@ import kotlin.math.sign
 /**
  * One line for the transport screen.
  * At rest it lies flat. While samples arrive it follows them.
- * Clean modern scope: dark well, soft white glow, dim mirrored reflection.
+ * Soft-glow black trace on a clear well (no fill), dim mirrored reflection.
  * Quiet levels are expanded so soft audio still moves the line clearly.
  * Subclass and override [Line] to change the stroke.
  */
@@ -27,8 +27,6 @@ open class TransportWaveform {
     open fun Line(samples: FloatArray, modifier: Modifier = Modifier) {
         check(samples.size == TransportWaveformTrace.PointCount)
         Canvas(modifier = modifier) {
-            drawRect(color = WellFill)
-
             val inset = LineInset.toPx()
             val mid = size.height / 2f
             val reach = size.height * LineReach
@@ -91,11 +89,10 @@ open class TransportWaveform {
     }
 
     private companion object {
-        val WellFill = AppColors.Line
-        val TraceCore = AppColors.SurfaceRaised
-        val TraceGlow = AppColors.SurfaceRaised.copy(alpha = AppOpacity.disabled)
-        val MirrorTrace = AppColors.SurfaceRaised.copy(alpha = AppOpacity.subtle * 0.7f)
-        val MirrorGlow = AppColors.SurfaceRaised.copy(alpha = AppOpacity.disabled * 0.28f)
+        val TraceCore = AppColors.Line
+        val TraceGlow = AppColors.Line.copy(alpha = AppOpacity.disabled)
+        val MirrorTrace = AppColors.Line.copy(alpha = AppOpacity.subtle * 0.7f)
+        val MirrorGlow = AppColors.Line.copy(alpha = AppOpacity.disabled * 0.28f)
         val LineInset = 6.dp
         val Hairline = 1.5.dp
         val GlowWidth = 4.dp

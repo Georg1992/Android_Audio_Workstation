@@ -1,6 +1,5 @@
 package com.georgv.audioworkstation.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -50,15 +49,14 @@ open class TransportMessageScreen {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(VisualizerWellShape)
-                        .background(VisualizerWellFill),
+                        .clip(VisualizerWellShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!visualizing && message != null) {
                         Text(
                             text = message,
                             style = AppText.TileSubtitle,
-                            color = AppColors.SurfaceRaised,
+                            color = AppColors.Line,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -90,7 +88,6 @@ open class TransportMessageScreen {
 }
 
 private val VisualizerWellShape = RoundedCornerShape(Dimens.SmallRadius)
-private val VisualizerWellFill = AppColors.Line
 
 private const val ScreenClockRoundUpMs = 999L
 private const val SecondsPerMinute = 60L
