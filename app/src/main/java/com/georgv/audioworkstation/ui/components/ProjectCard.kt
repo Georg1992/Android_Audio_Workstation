@@ -481,11 +481,11 @@ private fun UnavailableMixTransport() {
                     enabled = false,
                     isActive = false,
                     onClick = {},
-                ) {
+                ) { contentColor ->
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = stringResource(R.string.cd_play),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 }
@@ -494,11 +494,11 @@ private fun UnavailableMixTransport() {
                     enabled = false,
                     isActive = false,
                     onClick = {},
-                ) {
+                ) { contentColor ->
                     Icon(
                         imageVector = Icons.Filled.Stop,
                         contentDescription = stringResource(R.string.cd_stop),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 }
@@ -770,11 +770,11 @@ private fun CardPlaybackStrip(
                     enabled = true,
                     isActive = playing,
                     onClick = onPlay,
-                ) {
+                ) { contentColor ->
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = stringResource(R.string.cd_play),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 }
@@ -783,11 +783,11 @@ private fun CardPlaybackStrip(
                     enabled = true,
                     isActive = false,
                     onClick = onStop,
-                ) {
+                ) { contentColor ->
                     Icon(
                         imageVector = Icons.Filled.Stop,
                         contentDescription = stringResource(R.string.cd_stop),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 }

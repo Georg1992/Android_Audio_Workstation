@@ -1,6 +1,7 @@
 package com.georgv.audioworkstation.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,11 +77,11 @@ fun TransportPanel(
                 enabled = isPlayEnabled && !inputLocked,
                 onClick = onPlay,
                 isActive = isPlaying,
-            ) {
+            ) { contentColor ->
                 Icon(
                     Icons.Filled.PlayArrow,
                     contentDescription = stringResource(R.string.cd_play),
-                    tint = AppColors.Line,
+                    tint = contentColor,
                     modifier = Modifier.size(Dimens.TransportIconSize),
                 )
             }
@@ -90,19 +91,19 @@ fun TransportPanel(
                 enabled = isStopEnabled && !inputLocked,
                 onClick = onStop,
                 isActive = false,
-            ) {
+            ) { contentColor ->
                 if (stopButtonShowsPause) {
                     Icon(
                         Icons.Filled.Pause,
                         contentDescription = stringResource(R.string.cd_pause),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 } else {
                     Icon(
                         Icons.Filled.Stop,
                         contentDescription = stringResource(R.string.cd_stop),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 }
@@ -126,11 +127,11 @@ fun TransportPanel(
                     enabled = isRecordEnabled && !inputLocked,
                     onClick = onRecord,
                     isActive = isRecording,
-                ) {
+                ) { contentColor ->
                     Icon(
                         Icons.Filled.FiberManualRecord,
                         contentDescription = stringResource(R.string.cd_record),
-                        tint = AppColors.Line,
+                        tint = contentColor,
                         modifier = Modifier.size(Dimens.TransportIconSize),
                     )
                 }
@@ -219,6 +220,10 @@ fun MasterOutputPeakIndicator(
     }
 }
 
+/**
+ * [active] is a slight accent (icon tint + outline) while playing/recording —
+ * never a filled green/red plate. [resting] is the chrome fill.
+ */
 internal data class TransportButtonPaint(
     val active: Color,
     val resting: Color,
@@ -230,17 +235,25 @@ internal fun TransportButton(
     enabled: Boolean,
     isActive: Boolean,
     onClick: () -> Unit,
-    content: @Composable BoxScope.() -> Unit
+    content: @Composable BoxScope.(contentColor: Color) -> Unit,
 ) {
     val shape = RoundedCornerShape(Dimens.MediumRadius)
-    val bgColor = if (enabled && isActive) paint.active else paint.resting
+    val active = enabled && isActive
+    val contentColor = if (active) paint.active else AppColors.Line
 
     Box(
         modifier = Modifier
             .size(Dimens.TransportButtonSize)
             .then(
-                if (bgColor.alpha > 0f) {
-                    Modifier.transportControlChrome(shape = shape, fill = bgColor)
+                if (paint.resting.alpha > 0f) {
+                    Modifier.transportControlChrome(shape = shape, fill = paint.resting)
+                } else {
+                    Modifier
+                },
+            )
+            .then(
+                if (active) {
+                    Modifier.border(width = Dimens.Stroke, color = paint.active, shape = shape)
                 } else {
                     Modifier
                 },
@@ -259,7 +272,7 @@ internal fun TransportButton(
             Box(
                 modifier = Modifier.alpha(if (enabled) 1f else AppOpacity.disabled)
             ) {
-                content()
+                content(contentColor)
             }
         }
     }
