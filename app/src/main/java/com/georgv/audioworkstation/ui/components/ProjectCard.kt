@@ -537,11 +537,11 @@ fun CardActionButton(
     }
 }
 
-/** Solid transport well on opened cards — clear separation from art without a heavy box. */
+/** Transport chrome on opened cards — a bit translucent so art shows through; controls stay solid. */
 private fun Modifier.cardTransportChrome(): Modifier {
     val shape = RoundedCornerShape(Dimens.TransportPanelRadius)
     return shadow(elevation = Dimens.PanelElevation, shape = shape, clip = false)
-        .background(AppColors.SurfaceRaised, shape)
+        .background(AppColors.SurfaceRaised.copy(alpha = CardTransportPanelAlpha), shape)
         .border(
             width = Dimens.Stroke,
             color = AppColors.Line.copy(alpha = CardTransportEdgeAlpha),
@@ -551,6 +551,8 @@ private fun Modifier.cardTransportChrome(): Modifier {
 
 private const val PinArriveMs = 100
 private const val CardTransportEdgeAlpha = 0.1f
+/** Slight transparency on the panel fill; play/stop chrome remains opaque. */
+private const val CardTransportPanelAlpha = 0.78f
 private const val CollapsedNameWeight = 0.78f
 private const val CollapsedDescriptionWeight = 0.9f
 private const val CollapsedDescriptionInsetWeight = 0.55f
