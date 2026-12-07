@@ -58,7 +58,7 @@ open class TransportMessageScreen {
                         Text(
                             text = message,
                             style = AppText.TileSubtitle,
-                            color = AppColors.Line,
+                            color = AppColors.Cyan,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -90,7 +90,7 @@ open class TransportMessageScreen {
 }
 
 private val VisualizerWellShape = RoundedCornerShape(Dimens.SmallRadius)
-private val VisualizerWellFill = AppColors.SurfacePressed
+private val VisualizerWellFill = AppColors.Line
 
 private const val ScreenClockRoundUpMs = 999L
 private const val SecondsPerMinute = 60L
