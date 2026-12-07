@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -284,7 +283,8 @@ private fun IdentityPlate(
                     textAlign = TextAlign.Start,
                     maxLines = 2,
                     softWrap = true,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 val detail = card.detail
                 if (detail != null) {
@@ -294,7 +294,8 @@ private fun IdentityPlate(
                         color = ink.byline,
                         textAlign = TextAlign.Start,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
                     )
                 }
             }
@@ -400,7 +401,8 @@ private fun CollapsedIdentityPlate(
                 textAlign = TextAlign.Start,
                 maxLines = 2,
                 softWrap = true,
-                overflow = TextOverflow.Clip,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
             val detail = card.detail
             if (detail != null) {
@@ -410,7 +412,8 @@ private fun CollapsedIdentityPlate(
                     color = ink.byline,
                     textAlign = TextAlign.Start,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
@@ -537,22 +540,17 @@ fun CardActionButton(
     }
 }
 
-/** Transport chrome on opened cards — a bit translucent so art shows through; controls stay solid. */
+/** One monolithic translucent chrome on opened cards; controls stay solid. */
 private fun Modifier.cardTransportChrome(): Modifier {
     val shape = RoundedCornerShape(Dimens.TransportPanelRadius)
     return shadow(elevation = Dimens.PanelElevation, shape = shape, clip = false)
         .background(AppColors.SurfaceRaised.copy(alpha = CardTransportPanelAlpha), shape)
-        .border(
-            width = Dimens.Stroke,
-            color = AppColors.Line.copy(alpha = CardTransportEdgeAlpha),
-            shape = shape,
-        )
+        .clip(shape)
 }
 
 private const val PinArriveMs = 100
-private const val CardTransportEdgeAlpha = 0.1f
-/** Slight transparency on the panel fill; play/stop chrome remains opaque. */
-private const val CardTransportPanelAlpha = 0.78f
+/** Single frosted fill — translucent enough that art reads through; no nested inner plate. */
+private const val CardTransportPanelAlpha = 0.55f
 private const val CollapsedNameWeight = 0.78f
 private const val CollapsedDescriptionWeight = 0.9f
 private const val CollapsedDescriptionInsetWeight = 0.55f
